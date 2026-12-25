@@ -1,0 +1,121 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Afterhour • Los Angeles</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1390px;background:#101016;color:white;font:16px/1.45 Arial,sans-serif;display:grid;grid-template-columns:20% 50% 30%;--lime:#bcfa65;--muted:#b4b1c8}
+nav,main,aside{padding:30px 6%;min-width:0}nav{border-right:1px solid #262633;height:100dvh;position:sticky;top:0;display:flex;flex-direction:column;gap:12px;padding-inline:10%}aside{padding-left:0}svg{display:block;width:100%}button,input,textarea,select{background:none;color:inherit;font:inherit;border:none;border-radius:26px;padding:0}button{cursor:pointer;font-weight:bold}button:hover{filter:brightness(1.18);color:#ab8afd}button:focus-visible{outline:2px solid violet}
+.row,nav button,.user,.bar{display:flex;align-items:center;gap:14px}.bar{justify-content:space-between}nav button{padding:13px 18px;font-size:18px}.selected,.primary{background:var(--lime);color:#101016}.primary{padding:11px 20px}nav .create{background:#ab8afd;color:#101016;justify-content:center;margin-top:22px}.logo{margin:0 0 32px;padding:5px;width:100%}nav .user{margin-top:auto;padding:6px;font-size:16px}
+section,article,dialog{background:#1e1e29;border-radius:22px;padding:24px;margin:0 0 22px}header,.search{height:52px;margin-bottom:28px}h1,h2{margin:0;font-size:31px;letter-spacing:-.7px}h2{font-size:21px;margin-bottom:16px}.small,small{font-size:14px;color:var(--muted);font-weight:400;display:block}.user{text-align:left;gap:12px}.avatar{display:block;width:46px;flex:none}.ico{display:inline-block;width:22px;vertical-align:middle;flex:none}.stories{display:flex;justify-content:space-between;overflow:auto;gap:12px;padding:19px}.stories .avatar{width:clamp(54px,5vw,75px);padding:4px;border:2px solid #ab8afd;border-radius:50%;margin:0 auto 7px}.stories button:nth-child(even) .avatar{border-color:var(--lime)}.stories button{font-size:14px}
+.active,.on{color:var(--lime)}.active{border-bottom:3px solid;border-radius:0;padding:9px 0}.tabs{gap:22px;color:var(--muted)}p{font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;gap:9%;margin:20px 0;color:var(--muted)}.actions button:last-child{margin-left:auto}.reply{border-top:1px solid #31313f;padding-top:15px;margin-top:10px;overflow-wrap:anywhere;color:var(--muted)}.reply button{color:white;margin-right:8px}.search,input,textarea,select{background:#292936;width:100%;padding:12px 18px}input::placeholder,textarea::placeholder{color:var(--muted)}.search input{padding:0}.years{display:flex;justify-content:space-between;position:relative;margin-top:18px}.years:before{content:'';position:absolute;top:6px;height:2px;left:6%;right:6%;background:#726c87}.years button{font-size:14px;position:relative}.years button:before{content:'';display:block;margin:0 auto 10px;width:13px;height:13px;background:currentColor;border-radius:50%}.years button.on:before{outline:4px solid #58764a}.suggest{margin-top:21px}.plus{color:var(--lime);font-size:23px}.ad{width:100%;margin-bottom:20px}dialog{color:white;border:1px solid #45445b;width:min(92%,480px);margin:auto}dialog::backdrop{background:#070710cd}dialog input,dialog textarea,dialog select{margin-bottom:16px}select option{background:#292936}.mobile{display:none}.recent{margin-top:16px}.recent .avatar{margin:auto}.recent button{font-size:13px}.story{background:linear-gradient(145deg,#7043bc,#bd446e);padding:38px 20px;text-align:center;border-radius:20px}.story .avatar{width:110px;margin:auto}.story p{font-size:25px;font-weight:bold}
+@media(max-width:1120px){body{grid-template-columns:90px 1fr 340px}nav span:not(.ico),nav .user div{display:none}nav button{justify-content:center}.logo{width:55px;overflow:hidden}.logo svg{min-width:210px}main{padding-inline:4%}}
+@media(max-width:890px){body{display:block;max-width:680px;padding-bottom:80px}aside{padding:0 4%}aside .search,aside .time{display:none}nav{position:fixed;top:auto;bottom:0;background:#191925;width:100%;left:0;height:68px;flex-direction:row;align-items:center;justify-content:space-evenly;padding:0;z-index:3;gap:0}nav button{padding:11px}nav .user,nav .create{margin:0}.logo{display:none}nav .user .avatar{width:33px}nav .create{font-size:0;gap:0}nav .create:before{content:"+";font-size:20px}main{padding-top:12px}.mobile{display:block}section,article{padding:17px}header{margin-bottom:12px}h1{font-size:24px}.tabs{gap:10px;font-size:14px}.stories{padding:13px}.actions{gap:6%}}
+</style>
+<nav id=nav></nav><main id=feed></main><aside id=side></aside><dialog id=modal></dialog>
+<script>
+let s='',w='#ffffff',k='#211d36',v='#7144dc',m='#706b85',bg='#f3f2fa',pink='#ff6386',y='#ffdf68',l='#eae2ff', mint='#7fe7cc'
+function g(n){s+='<g inkscape:groupmode="layer" inkscape:label="'+n+'">'}
+function end(){s+='</g>'}
+function r(x,b,a,h,c=w,d=10){s+='<rect x="'+x+'" y="'+b+'" width="'+a+'" height="'+h+'" rx="'+d+'" fill="'+c+'"/>'}
+function t(x,b,f,z=16,c=k,q=400,a='start',e=''){s+='<text x="'+x+'" y="'+b+'" font-size="'+z+'" font-weight="'+q+'" fill="'+c+'" text-anchor="'+a+'" '+e+'>'+f+'</text>'}
+function p(d,c=k,o='none',h=2){s+='<path d="'+d+'" fill="'+c+'" stroke="'+o+'" stroke-width="'+h+'" stroke-linejoin="round" stroke-linecap="round"/>'}
+function dot(x,b,h,c){s+='<circle cx="'+x+'" cy="'+b+'" r="'+h+'" fill="'+c+'"/>'}
+function tr(x,b,z=1){s+='<g transform="translate('+x+' '+b+') scale('+z+')">'}
+function card(x,b,a,h){r(x-1,b-1,a+2,h+3,'#e3e1ef',15);r(x,b,a,h,w,14)}
+function av(x,b,h,i){
+tr(x,b,h/30);dot(0,0,30,[y,mint,l,'#ffbaca','#a6dcff',pink,l][i])
+if(i===5){p('M-16 -21L-5 -14H6L18 -21L19 3Q16 22 0 21Q-20 21 -18 1Z',w);dot(0,6,2,pink)}
+else if(i===6){dot(0,-6,10,v);p('M-20 16Q0 -6 20 16Q0 35 -20 16',v)}
+else{
+let hair=['#ef3044','#ffcb50',k,k,k][i]
+p('M-19 21Q0 4 19 21Q0 37 -19 21',k)
+if(i===2){dot(-16,-16,11,k);dot(16,-16,11,k)}
+dot(0,0,17,[ '#ffdac6','#ffceac','#c68c69','#eaa675','#ffe1d2'][i])
+p(i===2?'M-17 8Q-24 -20 0 -21Q24 -21 17 10L13 -7L0 -14L-12 -7Z':'M-17 5L-23 -9L-17 -9L-23 -18L-9 -16L-11 -25L0 -19L13 -25L11 -19L23 -21L18 -11L23 -9L16 5L10 -10L1 -5L4 -11L-12 -6Z',hair)
+p('M-4 9Q1 12 6 7','none',k,1.5)}
+for(let j of [-7,7]){dot(j,1,i===4?6:2.2,i===4?'#cc731f':k)}
+end()}
+function icon(x,b,i,c=m){tr(x,b);p(['M1 10L11 1L21 10V21H14V14H8V21H1Z','M21 11A10 10 0 1 1 20.99 10.9M15 7L13 13L7 15L9 9Z','M12 7A4 4 0 1 1 11.99 6.9M1 20Q1 14 8 14Q15 14 15 20M16 3Q23 7 16 11M17 14Q21 15 21 20','M4 2H18V21L11 16L4 21Z','M2 3H20V16H9L2 21Z','M3 16H19Q17 14 17 9Q17 3 11 3Q5 3 5 9Q5 14 3 16M9 20H13','M18 9A8 8 0 1 1 17.99 8.9M16 15L22 21','M11 20Q-5 9 3 3Q7 0 11 6Q16 0 20 4Q26 10 11 20Z','M1 11L21 2L15 21L10 15L1 11M10 15L21 2'][i],'none',c,1.9);end()}
+
+function label(x,b,n,z=16,c=ink){t(x,b,n,z,c,700)}
+function mid(x,b,n,z,c){t(x,b,n,z,c,700,'middle')}
+function panel(x,b,a,h,c=surface){r(x,b,a,h,c,22)}
+function logo(x,b){tr(x,b);dot(19,0,19,accent);dot(26,-7,15,back);mid(35,0,'✦',18,ink);t(48,11,'afterhour',34,ink,900,'start','letter-spacing="-1.6" font-style="italic"');end()}
+function star(x,b,z,c){tr(x,b,z);p('M0 -20Q2 -2 17 0Q2 2 0 20Q-2 2 -17 0Q-2 -2 0 -20',c);end()}
+function grad(id,a,b){s+='<defs><linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs>'}
+function actions(x,b,a){[7,4,8].forEach((ii,i)=>{icon(x+i*102,b,ii,i?sub:accent);label(x+32+i*102,b+17,[248,36,12][i],16,ink)});icon(x+a-22,b,3,sub)}
+function timeline(x,b,a){label(x,b,'Time travel',21);t(x+a,b,'June 2019',15,accent,700,'end');r(x+15,b+34,a-30,2,sub,0);for(let i=0;i<6;i++){let xx=x+15+i*(a-30)/5;dot(xx,b+35,i===5?9:5,i===5?accent:sub);mid(xx,b+65,2014+i,14,i===5?accent:sub)}}
+function palm(x,b,z,c){tr(x,b,z);p('M-7 0Q12 -90 0 -162Q22 -99 7 0Z',c);tr(0,-160);for(let j of [-55,-12,32,93,145,185,225]){s+='<g transform="rotate('+j+')">';p('M0 0Q28 -36 84 1L53 -5L58 0L34 -4L40 2L22 -2L25 3Z',c);end()}end();end()}
+
+function svg(width,height,draw){s='';draw();return '<svg aria-hidden="true" viewBox="0 0 '+width+' '+height+'">'+s+'</svg>'}
+const back='#101016',surface='#1e1e29',ink=w,sub='#b4b1c8',accent='#bcfa65'
+const flyer=svg(568,327,()=>{tr(0,0);grad('sky','#5725bd','#ff6389');r(0,0,568,327,'url(#sky)',14);dot(285,177,128,'#ffb75a');for(let i=0;i<8;i++)r(153,168+13*i,264,2+i,'#fa6584',0)
+for(let i=0;i<19;i++)star(15+(i*137)%535,14+(i*71)%116,i%3?.18:.44,w)
+for(let i=0;i<25;i++){let h=26+i*31%63;r(23*i,273-h,Math.min(24,568-23*i),h,back,0);for(let j=0;j<3;j++)r(23*i+4,280-h+j*7,4,2,pink,0)}
+r(0,269,568,57,back,0);palm(63,276,1.04,back);palm(511,279,.9,back)
+s+='<g transform="rotate(-7 284 140)">';for(let j of [6,0])t(284+j,161+j,'THE RIOT',82,j?back:w,900,'middle','font-style="italic" letter-spacing="-5"');end();mid(284,305,'JAX’S PUB     ✦     JUNE 14     ✦     9 PM',18,accent);end()})
+const ads=[svg(350,238,()=>{tr(-966,-602);panel(966,602,350,238,'#ab8afd');label(990,637,'SPONSORED',12,k);label(990,688,'PIXEL',40,k);label(990,727,'PANIC',40,k);label(990,762,'Half-price arcade night',17,k);label(990,812,'Silver Lake   ↗',16,k);tr(1190,652);['00111100','01111110','11111111','11011011','11011011','11111111','11111111','10100101'].forEach((row,i)=>[...row].forEach((a,j)=>r(j*12,i*12,12,12,+a?accent:(i===3||i===4)?k:'#ab8afd',0)));end();end()
+}),svg(418,215,()=>{tr(0,0);panel(0,0,418,215,'#ffda72');label(29,35,'SPONSORED',12);label(29,94,'Cozy Bean',38);label(29,128,'Cold brew season!',18);label(29,183,'See the menu  →',16);tr(327,111);s+='<g transform="rotate(12)">';p('M-53 -55H53L39 81H-39Z','#bc5b3e',ink,4);p('M15 -50V-89H49','none',ink,9);r(-61,-65,122,20,ink);r(-57,-61,114,12,w);dot(0,12,32,'#fff2bf');dot(-10,6,4,ink);dot(10,6,4,ink);p('M-12 18Q0 32 12 18','none',ink,3);end();end();star(248,52,.8,w);star(393,166,.8,w);end()})]
+const cat=svg(718,329,()=>{const ink=k;tr(0,0);panel(0,0,718,329,'#ffb497');for(let i=0;i<8;i++)r(60+i*86,0,2,329,'#ffa487',0)
+tr(132,52);s+='<g transform="rotate(-8)">';r(0,0,236,262,ink,3);r(-5,-6,236,262,'#fff9e9',3);label(16,45,'SETLIST',31);p('M17 57L160 52','none',accent,4);for(let i=0;i<5;i++){label(15,86+32*i,(i+1)+'.',17);p('M43 '+(82+i*32)+'q12 -10 19 0t21 -2t18 1l36 -4','none',sub,3)}end();end()
+tr(441,162);p('M95 50 Q254 99 204 -57 Q188 -94 160 -74Q146 -65 157 -30Q176 26 85 1',w,ink,5)
+p('M-150 71 Q-191 42 -145 -14 L-162 -17L-136 -47L-132 -141L-61 -98 Q-7 -112 40 -93 L117 -143L120 -53 L145 -22L134 -19Q177 45 130 82Q72 132 -73 110Z',w,ink,5)
+p('M-117 -112L-78 -85L-119 -67M98 -111L57 -84L101 -69',pink)
+for(let j of [-1,1]){tr(j*66,0);dot(0,0,23,ink);dot(-7,-8,7,w);dot(3,8,4,y);p('M-25 -33L21 -26','none',ink,5);r(-18,31,36,10,'#ffc4c6');end();tr(j*96,99);r(-38,-31,76,62,ink,31);r(-34,-27,68,54,w,28);p('M-12 24v-10M9 24v-10','none',ink,3);end()}
+p('M-10 12Q0 5 10 12L0 21Z',pink,ink,3);p('M0 21Q-9 36 -20 27M0 21Q10 36 20 27','none',ink,4);end();star(54,91,1.3,y);star(82,60,.6,w);star(641,50,1,w);star(643,264,1.5,y);end()})
+const names=['Richie Moore','David Barley','Grace Freebush','Matt Vasquez','Ryan Vasquez','Fluffy','Mia Park','The Riot','Fury of the Fallen','Proud Cat Parents','Cozy Bean']
+const bio=['Vocals · The Riot · Fluffy’s personal assistant','Guitar · The Riot','Keys · The Riot','Drums · The Riot','Bass · Private profile','White Persian · Local celebrity','Echo Park','Los Angeles · Punk band','Indie band','Community','Coffee shop']
+const seed=[
+[7,'2019-06-14','Soundcheck survived. See you tonight at Jax’s!',flyer,1,'We’re still missing a drummer.'],
+[6,'2019-06-14','Free lemons by the lake. Bring a bag!'],
+[0,'2019-06-13','My new manager has some thoughts on the setlist.',cat,2,'Finally. Someone who will keep us on schedule.'],
+[3,'2019-06-12','Anyone seen my sticks?'],
+[2,'2019-06-11','Rehearsal at seven. Seven means seven.'],
+[1,'2019-06-10','Goldie just stole my spot on the couch. Again.'],
+[5,'2019-06-09','Breakfast was 4 minutes late.'],
+[0,'2018-09-11','Back to red, baby!'],
+[0,'2017-05-04','The bun is gone. Stop asking.'],
+[0,'2016-08-17','Thinking about blue next.',null,1,'You literally went red last week.'],
+[0,'2015-09-01','Note to self. Buy more toner.'],
+[0,'2014-07-08','David calls it the Bald Richie Phase. THERE IS HAIR.']]
+const db=JSON.parse(localStorage.afterhour1||'null')||{posts:[],likes:{},saved:{},comments:{},following:[1,2,3,4,5,7,6],recent:[2,3,4,1]}
+let year=2019,page='Home',person=0,mode='Following',ad=0,date=''
+function save(){localStorage.afterhour1=JSON.stringify(db)}
+function esc(x){return String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+const ico=i=>'<span class=ico>'+svg(24,24,()=>icon(1,1,i,'currentColor'))+'</span>'
+function face(i){return '<span class=avatar>'+svg(60,60,()=>{if(i<=6)av(30,30,30,i);else{dot(30,30,30,[pink,y,l,mint][i-7]);mid(30,38,['R!','FF','PC','CB'][i-7],22,k)}})+'</span>'}
+function user(i,note=bio[i]){return '<button class=user onclick="profile('+i+')">'+face(i)+'<div>'+names[i]+'<small>'+note+'</small></div></button>'}
+function go(next){modal.close();page=next;render();scrollTo(0,0)}
+function profile(i){person=i;db.recent=[i,...db.recent.filter(a=>a!==i)].slice(0,4);save();go('Profile')}
+function popup(title,body){modal.innerHTML='<div class=bar><h2>'+title+'</h2><button aria-label="Close" onclick="modal.close()">✕</button></div>'+body;modal.showModal()}
+function time(){return '<section class=time><div class=bar><b>Time travel</b><span class=on>'+year+'</span></div><div class=years>'+[2014,2015,2016,2017,2018,2019].map(a=>'<button class="'+(a==year?'on':'')+'" onclick="year='+a+';render()">'+a+'</button>').join('')+'</div></section>'}
+function directory(ids){return ids.map(i=>'<div class="bar suggest">'+user(i)+(i?'<button class=plus aria-label="Toggle follow '+names[i]+'" onclick="follow('+i+')">'+(db.following.includes(i)?'✓':'+')+'</button>':'')+'</div>').join('')}
+function follow(i){db.following=db.following.includes(i)?db.following.filter(a=>a!==i):[...db.following,i];save();render()}
+function compose(id){
+let post=db.posts.find(a=>a[6]===id)||[0,year+'-06-14','']
+popup(id?'Edit post':'Create post','<form id=editor><label>Post as<select name=author>'+names.map((n,i)=>'<option value='+i+(post[0]===i?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label>Story date<input type=date required min=2014-01-01 max=2019-12-31 name=day value='+post[1]+'></label><textarea rows=4 required name=body placeholder="What’s happening?">'+esc(post[2])+'</textarea><button class=primary>Save locally</button></form>')
+editor.onsubmit=e=>{e.preventDefault();let f=new FormData(editor);if(!f.get('body').trim())return;year=+f.get('day').slice(0,4);db.posts=db.posts.filter(a=>a[6]!==id);db.posts.unshift([+f.get('author'),f.get('day'),f.get('body'),null,null,null,id||Date.now()]);save();profile(+f.get('author'))}}
+function removePost(id){if(confirm('Delete this local post?')){db.posts=db.posts.filter(a=>a[6]!==id);save();render()}}
+function toggle(type,id){db[type][id]=!db[type][id];save();render()}
+function reply(id){popup('Reply as Richie','<form id=response><textarea required name=body placeholder="Add a comment"></textarea><button class=primary>Reply</button></form>');response.onsubmit=e=>{e.preventDefault();let value=new FormData(response).get('body').trim();if(value){(db.comments[id]??=[]).push(value);save();modal.close();render()}}}
+function postHTML(a){
+let [i,d,body,media,who,line,id]=a,notes=db.comments[id]||[]
+return `<article><div class=bar>${user(i,new Date(d+'T12:00').toLocaleDateString('en-US',{dateStyle:'medium'})+' · Los Angeles')}${id>1000?'<button onclick="compose('+id+')">Edit</button><button onclick="removePost('+id+')">Delete</button>':''}</div>
+<p>${esc(body)}</p>${media||''}<div class=actions>
+<button aria-label="Like" class="${db.likes[id]?'on':''}" onclick="toggle('likes',${id})">${ico(7)} ${(id>1000?0:248-id*13)+Number(!!db.likes[id])}</button>
+<button aria-label="Comment" onclick="reply(${id})">${ico(4)} ${notes.length+Number(!!line)}</button>
+<button aria-label="Save post" class="${db.saved[id]?'on':''}" onclick="toggle('saved',${id})">${ico(3)}</button></div>
+${line?'<div class=reply><button onclick="profile('+who+')">'+names[who].split(' ')[0]+'</button>'+line+'</div>':''}
+${notes.map(n=>'<div class=reply><button onclick="profile(0)">Richie</button>'+esc(n)+'</div>').join('')}</article>`}
+function posts(){return [...db.posts,...seed.map((a,i)=>Object.assign([...a],{6:i+1}))].filter(a=>a[1].startsWith(year)&& (a[0]!==4||page==='Profile'&&person===4&&a[6]>1000)).sort((a,b)=>b[1].localeCompare(a[1]))}
+function story(i){popup(names[i],'<div class=story>'+face(i)+'<p>'+['Jax’s tonight!','Goldie ate the setlist.','Seven means seven.','Has anyone seen my sticks?','Private account','Feed me.'][i]+'</p><button class=primary onclick="profile('+i+')">View profile</button></div>')}
+function render(){
+nav.innerHTML='<button class=logo aria-label=Afterhour onclick="go(\'Home\')">'+svg(215,48,()=>logo(1,24))+'</button>'+['Home','Explore','Friends','Saved'].map((n,i)=>`<button aria-label="${n}" class="${n===page?'selected':''}" onclick="go('${n}')">${ico(i)}<span>${n}</span></button>`).join('')+'<button aria-label="Create post" class=create onclick="compose()">＋ <span>Create post</span></button>'+user(0,'@richie')
+let home=page==='Home',list=posts().filter(a=>home?mode==='For you'||a[0]===0||db.following.includes(a[0]):page==='Saved'?db.saved[a[6]]:page==='Profile'&&person===a[0])
+feed.innerHTML='<header class=bar><h1>'+(home?'Your feed':page)+'</h1>'+(home?'<div class="row tabs">'+['Following','For you'].map(n=>`<button class="${mode===n?'active':''}" onclick="mode='${n}';render()">${n}</button>`).join('')+'</div>':'<button onclick="go(\'Home\')">← Feed</button>')+'</header><div class=mobile>'+time()+'</div>'+
+(home&&year===2019?'<section class=stories>'+[0,1,2,3,4,5].map(i=>'<button onclick="story('+i+')">'+face(i)+(i?names[i].split(' ')[0]:'You')+'</button>').join('')+'</section>':'')+
+(page==='Explore'?'<section><input placeholder="Search Afterhour" id=find><div id=results></div></section>':page==='Friends'?'<section><h2>Friends</h2>'+directory([1,2,3,4])+'</section>':
+(page==='Profile'?'<section>'+directory([person])+'<p>'+ (person===4?'Private account · Only your local drafts appear here.':bio[person])+'</p></section>':'')+(list.map(postHTML).join('')||'<section>No posts here in '+year+'. Try another year.</section>'))
+if(page==='Explore'){let field=document.querySelector('#find');field.oninput=()=>results.innerHTML=directory(names.map((_,i)=>i).filter(i=>names[i].toLowerCase().includes(field.value.toLowerCase())))||'No matches';field.oninput()}
+side.innerHTML='<button class="row search" onclick="go(\'Explore\');document.querySelector(\'#find\').focus()">'+ico(6)+' Search Afterhour</button>'+time()+'<section><h2>Find your crowd</h2>'+directory([8,9,10])+'</section><button class=ad aria-label="Next sponsor" onclick="rotate()">'+ads[ad]+'</button><section><h2>Recently visited</h2><div class="bar recent">'+db.recent.map(i=>'<button onclick="profile('+i+')">'+face(i)+names[i].split(' ')[0]+'</button>').join('')+'</div></section>'
+}
+function rotate(){ad=1-ad;document.querySelector('.ad').innerHTML=ads[ad]}
+render();setInterval(rotate,30000)
+</script></html>
