@@ -19,7 +19,7 @@ section,article,dialog{background:#1e1e29;border-radius:22px;padding:24px;margin
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles img{height:auto;border-radius:12px}
 dialog img{max-width:100%}dialog{max-height:88dvh;overflow:auto}dialog label{font-size:14px;color:#d0cbe7}dialog input{margin-top:5px;color:white}
 .pinned{margin:12px 0}.user{overflow-wrap:anywhere;min-width:0}
-</style>
+.desk{background:linear-gradient(120deg,#392c59,#232132)}.desk h2{font-size:28px;margin-top:8px}.spot{background:#ffdf68;color:#211d36;padding:27px;border-radius:20px;overflow-wrap:anywhere;text-align:left}.spot small{color:#49365c}.line{display:grid;grid-template-columns:37% 1fr 22px;gap:4px;align-items:baseline}.line>*{min-width:0;padding:10px 6px}nav{overflow:auto}#studio{color:#dad8ec}#studio .primary{display:block;width:100%}.reply button{overflow-wrap:anywhere} @media(max-width:420px){nav button{padding:7px}nav .user{padding:0}}</style>
 <nav id=nav></nav><main id=feed></main><aside id=side></aside><dialog id=modal></dialog>
 <script>
 let s='',w='#ffffff',k='#211d36',v='#7144dc',m='#706b85',bg='#f3f2fa',pink='#ff6386',y='#ffdf68',l='#eae2ff', mint='#7fe7cc'
@@ -92,31 +92,173 @@ let year=2019,page='Home',person=0,mode='Following',ad=0,date=''
 function save(){localStorage.afterhour1=JSON.stringify(db)}
 function esc(x){return String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 const ico=i=>'<span class=ico>'+svg(24,24,()=>icon(1,1,i,'currentColor'))+'</span>'
-function face(i){const src=info(i).portraits[0];if(src)return '<span class=avatar><img src="'+src+'" alt=""></span>';return '<span class=avatar>'+svg(60,60,()=>{if(i<=6)av(30,30,30,i);else{dot(30,30,30,[pink,y,l,mint][i-7]);mid(30,38,['R!','FF','PC','CB'][i-7],22,k)}})+'</span>'}
+function face(i){if(i>=11&&!info(i).portraits.length)return '<span class=avatar>'+svg(60,60,()=>av(30,30,30,6))+'</span>';const src=info(i).portraits[0];if(src)return '<span class=avatar><img src="'+src+'" alt=""></span>';return '<span class=avatar>'+svg(60,60,()=>{if(i<=6)av(30,30,30,i);else{dot(30,30,30,[pink,y,l,mint][i-7]);mid(30,38,['R!','FF','PC','CB'][i-7],22,k)}})+'</span>'}
 function user(i,note=bio[i]){return '<button class=user onclick="profile('+i+')">'+face(i)+'<div>'+names[i]+'<small>'+note+'</small></div></button>'}
 function go(next){modal.close();page=next;render();scrollTo(0,0)}
-function profile(i){panelTab='Posts';person=i;db.recent=[i,...db.recent.filter(a=>a!==i)].slice(0,4);save();go('Profile')}
+function profile(i){if(placeholder(i)){popup(names[i],'<p>Background account · No public profile</p>');return}panelTab='Posts';person=i;db.recent=[i,...db.recent.filter(a=>a!==i)].slice(0,4);save();go('Profile')}
 function popup(title,body){modal.innerHTML='<div class=bar><h2>'+title+'</h2><button aria-label="Close" onclick="modal.close()">✕</button></div>'+body;modal.showModal()}
 function time(){return '<section class=time><div class=bar><b>Time travel</b><span class=on>'+year+'</span></div><div class=years>'+[2014,2015,2016,2017,2018,2019].map(a=>'<button class="'+(a==year?'on':'')+'" onclick="year='+a+';render()">'+a+'</button>').join('')+'</div></section>'}
 function directory(ids){return ids.map(i=>'<div class="bar suggest">'+user(i)+(i?'<button class=plus aria-label="Toggle follow '+names[i]+'" onclick="follow('+i+')">'+(db.following.includes(i)?'✓':'+')+'</button>':'')+'</div>').join('')}
 function follow(i){db.following=db.following.includes(i)?db.following.filter(a=>a!==i):[...db.following,i];save();render()}
+
+// Behind the Scenes — local author workspace
+db.cast??=[]
+db.events??=[]
+db.spots??=[]
+const kinds=['Character','Placeholder','Band','Community','Business']
+for(const [name,kind] of db.cast){names.push(name);bio.push(kind)}
+const options=selected=>names.map((n,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+n+'</option>').join('')
+function commitLocal(patch){
+ const data=JSON.stringify({...db,...patch})
+ if(data.length>4700000)throw Error('Storage nearly full. Export a backup and reduce image sizes.')
+ localStorage.afterhour1=data
+ Object.assign(db,patch)
+}
+function studioForm(title,markup,submit){
+ popup(title,'<form id=studio>'+markup+'<p role=alert></p><button class=primary>Save locally</button></form>')
+ const form=document.querySelector('#studio')
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const btn=form.querySelector('.primary')
+  btn.disabled=true
+  try{await submit(new FormData(form),form)}
+  catch(err){form.querySelector('[role=alert]').textContent=err.message}
+  finally{btn.disabled=false}
+ }
+}
+function addAccount(){
+ studioForm('New account','<label>Name<input name=title required maxlength=60></label><label>Type<select name=kind>'+kinds.map(t=>'<option>'+t+'</option>').join('')+'</select></label>',f=>{
+  let title=f.get('title').trim(),kind=f.get('kind')
+  if(!title)throw Error('Enter a name.')
+  commitLocal({cast:[...db.cast,[title,kind]]})
+  names.push(title);bio.push(kind);initialNames.push(title);initialBios.push(kind)
+  if(kind==='Placeholder')go('Author')
+  else profile(names.length-1)
+ })
+}
+function addLine(author=0,value=''){
+ document.querySelector('#lines').insertAdjacentHTML('beforeend',`<div class=line><select aria-label="Comment author" name=speaker>${options(author)}</select><input name=speech aria-label="Comment" placeholder="Write a reply…" value="${esc(value)}"><button type=button aria-label="Remove reply" onclick="this.parentNode.remove()">×</button></div>`)
+}
 function compose(id){
-let post=db.posts.find(a=>a[6]===id)||[0,year+'-06-14','']
-popup(id?'Edit post':'Create post','<form id=editor><label>Post as<select name=author>'+names.map((n,i)=>'<option value='+i+(post[0]===i?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label>Story date<input type=date required min=2014-01-01 max=2019-12-31 name=day value='+post[1]+'></label><textarea rows=4 required name=body placeholder="What’s happening?">'+esc(post[2])+'</textarea><button class=primary>Save locally</button></form>')
-editor.onsubmit=e=>{e.preventDefault();let f=new FormData(editor);if(!f.get('body').trim())return;year=+f.get('day').slice(0,4);db.posts=db.posts.filter(a=>a[6]!==id);db.posts.unshift([+f.get('author'),f.get('day'),f.get('body'),null,null,null,id||Date.now()]);save();profile(+f.get('author'))}}
+ const post=db.posts.find(a=>a[6]===id)||[page==='Profile'?person:0,year+'-06-14','']
+ const meta=post[7]||{}
+ studioForm(id?'Edit post':'Create post',`
+ <label>Post as<select name=author>${options(post[0])}</select></label>
+ <label>Story date<input type=date required min=2014-01-01 max=2019-12-31 name=day value="${post[1]}"></label>
+ <label>Audience in story<select name=audience>${['Public','Friends','Only me'].map(n=>'<option '+(meta.audience===n?'selected':'')+'>'+n+'</option>').join('')}</select></label>
+ <textarea rows=3 required name=body placeholder="What’s happening?">${esc(post[2])}</textarea>
+ <label>Mood<input name=mood maxlength=50 value="${esc(meta.mood||'')}"></label>
+ <label>Location<input name=place maxlength=80 value="${esc(meta.place||'')}"></label>
+ <label>Photo<input type=file accept="image/*" name=photo></label>
+ ${meta.image?'<label><input style="width:auto" type=checkbox name=clear> Remove photo</label>':''}
+ <h2>Conversation</h2><div id=lines></div><button type=button class=on onclick="addLine()">＋ Add reply</button>
+ `,async(f,form)=>{
+ const author=+f.get('author'),file=f.get('photo'),pid=id||Date.now()
+ if(!f.get('body').trim())throw Error('Write something first.')
+ const image=file.size?await resize(file,1000):f.has('clear')?'':meta.image||''
+ if(!form.isConnected||!modal.open)return
+ const speakers=f.getAll('speaker')
+ const notes=f.getAll('speech').map((x,i)=>[+speakers[i],x.trim()]).filter(a=>a[1])
+ const row=[author,f.get('day'),f.get('body'),null,null,null,pid,{image,mood:f.get('mood'),place:f.get('place'),audience:f.get('audience')}]
+ commitLocal({posts:[row,...db.posts.filter(a=>a[6]!==pid)],comments:{...db.comments,[pid]:notes}})
+ year=+row[1].slice(0,4)
+ if(placeholder(author))go('Author');else profile(author)
+ })
+ for(const note of db.comments[id]||[])Array.isArray(note)?addLine(...note):addLine(0,note)
+}
+function placeholder(i){return db.cast[i-11]?.[1]==='Placeholder'}
+function dateFields(){return '<label>From<input type=date required name=start value="'+year+'-01-01" min=2014-01-01 max=2019-12-31></label><label>Through<input type=date required name=end value="2019-12-31" min=2014-01-01 max=2019-12-31></label>'}
+function schedule(spot){
+ studioForm(spot?'New sponsor':'New connection',spot?'<label>Sponsor<input name=title required maxlength=60></label><label>Ad copy<input required name=copy maxlength=140></label>'+dateFields():
+ '<select aria-label="First account" name=a>'+options(0)+'</select><select name=kind aria-label=Relationship><option>Friends</option><option>Follows</option></select><select aria-label="Second account" name=b>'+options(1)+'</select>'+dateFields(),f=>{
+ const item=Object.fromEntries(f)
+ if(item.start>item.end)throw Error('Check the date range.')
+ if(!spot&&item.a===item.b)throw Error('Choose two different accounts.')
+ const field=spot?'spots':'events'
+ commitLocal({[field]:[...db[field],item]});go('Author')
+ })
+}
+const inYear=x=>x.start.slice(0,4)<=year&&x.end.slice(0,4)>=year
+function deleteEntry(field,i){
+ if(confirm('Remove this entry?')){commitLocal({[field]:db[field].filter((_,j)=>i!==j)});render()}
+}
+function sponsor(){
+ const pool=[...db.spots.filter(inYear).map(x=>'<div class=spot><small>SPONSORED</small><h2>'+esc(x.title)+'</h2>'+esc(x.copy)+'</div>'),...ads]
+ return pool[ad%pool.length]
+}
+function dashboard(){
+ const files=Object.values(db.profiles).flatMap(d=>[d.banner,...d.photos||[],...d.portraits||[]]).concat(db.posts.map(a=>a[7]?.image)).filter(Boolean)
+ return `<section class=desk><small>BEHIND THE SCENES &nbsp; / &nbsp; ${year}</small><h2>Author studio</h2>
+ <p class=small>On this browser only. Story audiences simulate Richie’s view.</p>
+ <div class=counts><button class=primary onclick="compose()">＋ Post</button><button class=edit onclick="addAccount()">＋ Account</button></div>
+ <button onclick="backup()">Export backup</button> · <button onclick="restoreFile()">Restore</button></section>
+ <section><h2>Posts · ${year}</h2>${db.posts.filter(a=>a[1].startsWith(year)).map(a=>`<div class="bar reply"><button onclick="compose(${a[6]})">${names[a[0]]} · ${a[1]}<small>${esc(a[2].slice(0,65))}</small></button><button onclick="removePost(${a[6]})">Delete</button></div>`).join('')||'Create your first post for this year.'}</section>
+ ${['events','spots'].map((field,j)=>`<section><div class=bar><b>${j?'Advertisements':'Relationships'}</b><button class=on onclick="schedule(${j})">＋ Add</button></div>${db[field].map((x,i)=>`<div class="bar reply"><div>${j?esc(x.title):names[x.a]+' · '+x.kind+' · '+names[x.b]}<small>${x.start} — ${x.end}</small></div><button onclick="deleteEntry('${field}',${i})">×</button></div>`).join('')}</section>`).join('')}
+ <section><h2>Media · all years</h2><div class=tiles>${files.map(x=>'<button onclick="popup(\'Photo\',this.innerHTML)"><img alt="Local artwork" src="'+x+'"></button>').join('')}</div>${files.length?'':'Pictures from posts and profiles appear here.'}</section>
+ <section><h2>Accounts</h2>${directory(names.map((_,i)=>i))}</section>`
+}
+
+function restoreFile(){
+ popup('Restore backup','<p>Replace this browser’s data with an Afterhour JSON backup. Export your current work first.</p><input type=file accept=".json" id=importer><p role=alert></p>')
+ const input=document.querySelector('#importer')
+ input.onchange=async()=>{
+  try{
+   if(!input.files.length)return
+   if(input.files[0].size>8000000)throw Error()
+   const data=validateBackup(JSON.parse(await input.files[0].text()))
+   if(confirm('Replace local data with '+data.posts.length+' posts and '+Object.keys(data.profiles).length+' profiles?')){
+    localStorage.afterhour1=JSON.stringify(data);location.reload()
+   }
+  }catch{modal.querySelector('[role=alert]').textContent='Cannot restore this file. Check its format and available browser storage.'}
+ }
+}
+function validateBackup(d){
+ const check=b=>{if(!b)throw Error('Invalid backup')}
+ const str=x=>typeof x==='string'
+ const img=x=>str(x)&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x)
+ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)
+ const date=x=>str(x)&&/^201[4-9]-\d\d-\d\d$/.test(x)
+ check(obj(d))
+ for(const k of ['cast','events','spots'])d[k]??=[]
+ const valid=i=>Number.isSafeInteger(i)&&i>=0&&i<11+d.cast.length
+ check(Array.isArray(d.cast)&&d.cast.every(a=>Array.isArray(a)&&str(a[0])&&kinds.includes(a[1])))
+ for(const k of ['following','recent'])check(Array.isArray(d[k])&&d[k].every(valid))
+ for(const k of ['likes','saved','comments','profiles'])check(obj(d[k]))
+ for(const [key,p] of Object.entries(d.profiles)){
+  check(/^\d+-201[4-9]$/.test(key)&&obj(p))
+  for(const k in fields)check(p[k]==null||str(p[k]))
+  for(const k of ['photos','portraits','moments'])check(Array.isArray(p[k])&&p[k].every(k==='moments'?str:img))
+  check(!p.banner||img(p.banner))
+ }
+ check(Array.isArray(d.posts))
+ for(const a of d.posts){
+  check(Array.isArray(a)&&valid(a[0])&&date(a[1])&&str(a[2])&&a.slice(3,6).every(x=>x==null)&&Number.isSafeInteger(a[6])&&a[6]>1000)
+  check(!a[7]||obj(a[7])&&(!a[7].image||img(a[7].image))&&['mood','place','audience'].every(k=>str(a[7][k])))
+ }
+ for(const notes of Object.values(d.comments))check(Array.isArray(notes)&&notes.every(n=>str(n)||Array.isArray(n)&&valid(n[0])&&str(n[1])))
+ for(const k of ['events','spots']){
+  check(Array.isArray(d[k]))
+  for(const x of d[k])check(date(x.start)&&date(x.end)&&(k==='spots'?str(x.title)&&str(x.copy):['Friends','Follows'].includes(x.kind)&&[x.a,x.b].every(i=>str(i)&&/^\d+$/.test(i)&&valid(+i))))
+ }
+ return d
+}
+function canSee(a){
+ const level=a[7]?.audience
+ return !a[0]||level!=='Only me'&&(level!=='Friends'||linksFor(0).Friends.includes(a[0]))
+}
 function removePost(id){if(confirm('Delete this local post?')){db.posts=db.posts.filter(a=>a[6]!==id);save();render()}}
 function toggle(type,id){db[type][id]=!db[type][id];save();render()}
 function reply(id){popup('Reply as Richie','<form id=response><textarea required name=body placeholder="Add a comment"></textarea><button class=primary>Reply</button></form>');response.onsubmit=e=>{e.preventDefault();let value=new FormData(response).get('body').trim();if(value){(db.comments[id]??=[]).push(value);save();modal.close();render()}}}
 function postHTML(a){
-let [i,d,body,media,who,line,id]=a,notes=db.comments[id]||[]
+let [i,d,body,media,who,line,id]=a,notes=db.comments[id]||[],meta=a[7]||{}
 return `<article><div class=bar>${user(i,new Date(d+'T12:00').toLocaleDateString('en-US',{dateStyle:'medium'})+' · Los Angeles')}${id>1000?'<button onclick="compose('+id+')">Edit</button><button onclick="removePost('+id+')">Delete</button>':''}</div>
-<p>${esc(body)}</p>${media||''}<div class=actions>
+<small>${[meta.mood,meta.place,meta.audience].filter(Boolean).map(esc).join(' · ')}</small><p>${esc(body)}</p>${meta.image?'<img style="width:100%;border-radius:16px" src="'+meta.image+'" alt="Post photo">':''}${media||''}<div class=actions>
 <button aria-label="Like" class="${db.likes[id]?'on':''}" onclick="toggle('likes',${id})">${ico(7)} ${(id>1000?0:248-id*13)+Number(!!db.likes[id])}</button>
 <button aria-label="Comment" onclick="reply(${id})">${ico(4)} ${notes.length+Number(!!line)}</button>
 <button aria-label="Save post" class="${db.saved[id]?'on':''}" onclick="toggle('saved',${id})">${ico(3)}</button></div>
 ${line?'<div class=reply><button onclick="profile('+who+')">'+names[who].split(' ')[0]+'</button>'+line+'</div>':''}
-${notes.map(n=>'<div class=reply><button onclick="profile(0)">Richie</button>'+esc(n)+'</div>').join('')}</article>`}
-function posts(){return [...db.posts,...seed.map((a,i)=>Object.assign([...a],{6:i+1}))].filter(a=>a[1].startsWith(year)&& (a[0]!==4||page==='Profile'&&person===4&&a[6]>1000)).sort((a,b)=>b[1].localeCompare(a[1]))}
+${notes.map(n=>{const [who,text]=Array.isArray(n)?n:[0,n];return '<div class=reply><button onclick="profile('+who+')">'+names[who]+'</button>'+esc(text)+'</div>'}).join('')}</article>`}
+function posts(){return [...db.posts,...seed.map((a,i)=>Object.assign([...a],{6:i+1}))].filter(a=>a[1].startsWith(year)&&canSee(a)&& (a[0]!==4||page==='Profile'&&person===4&&a[6]>1000)).sort((a,b)=>b[1].localeCompare(a[1]))}
 function story(i){popup(names[i],'<div class=story>'+face(i)+'<p>'+['Jax’s tonight!','Goldie ate the setlist.','Seven means seven.','Has anyone seen my sticks?','Private account','Feed me.'][i]+'</p><button class=primary onclick="profile('+i+')">View profile</button></div>')}
 
 // Each year is a separate editable snapshot. Earlier portraits stay in the archive.
@@ -181,8 +323,11 @@ function editProfile(){
 }
 function linksFor(i){
  const friends=i<5?[0,1,2,3,4].filter(x=>x!==i):[]
- const following=j=>j===0?db.following:j<5?[0,7]:j===7?[1,2,3,4]:[]
- return {Friends:friends,Followers:names.map((_,j)=>j).filter(j=>following(j).includes(i)),Following:following(i)}
+ const baseLinks=j=>j===0?db.following:j<5?[0,7]:j===7?[1,2,3,4]:[]
+ const active=db.events.filter(inYear)
+ for(const x of active)if(x.kind==='Friends'&&[+x.a,+x.b].includes(i))friends.push(+x.a===i?+x.b:+x.a)
+ const following=j=>[...new Set([...baseLinks(j),...active.filter(x=>x.kind==='Follows'&&+x.a===j).map(x=>+x.b)])]
+ return {Friends:[...new Set(friends)],Followers:names.map((_,j)=>j).filter(j=>following(j).includes(i)),Following:following(i)}
 }
 function connections(label){popup(label,directory(linksFor(person)[label])||'Nobody yet.')}
 function album(history){
@@ -213,15 +358,15 @@ function profileView(list){
 }
 
 function render(){displayNames();
-nav.innerHTML='<button class=logo aria-label=Afterhour onclick="go(\'Home\')">'+svg(215,48,()=>logo(1,24))+'</button>'+['Home','Explore','Friends','Saved'].map((n,i)=>`<button aria-label="${n}" class="${n===page?'selected':''}" onclick="go('${n}')">${ico(i)}<span>${n}</span></button>`).join('')+'<button aria-label="Create post" class=create onclick="compose()">＋ <span>Create post</span></button>'+user(0,'@'+esc(info(0).handle))
-let home=page==='Home',list=posts().filter(a=>home?mode==='For you'||a[0]===0||db.following.includes(a[0]):page==='Saved'?db.saved[a[6]]:page==='Profile'&&person===a[0])
+nav.innerHTML='<button class=logo aria-label=Afterhour onclick="go(\'Home\')">'+svg(215,48,()=>logo(1,24))+'</button>'+['Home','Explore','Friends','Saved'].map((n,i)=>`<button aria-label="${n}" class="${n===page?'selected':''}" onclick="go('${n}')">${ico(i)}<span>${n}</span></button>`).join('')+'<button aria-label="Create post" class=create onclick="compose()">＋ <span>Create post</span></button>'+'<button aria-label="Author studio" onclick="go(\'Author\')">✦ <span>Author</span></button>'+user(0,'@'+esc(info(0).handle))
+let home=page==='Home',list=posts().filter(a=>home?mode==='For you'||a[0]===0||linksFor(0).Following.includes(a[0]):page==='Saved'?db.saved[a[6]]:page==='Profile'&&person===a[0])
 feed.innerHTML='<header class=bar><h1>'+(home?'Your feed':page)+'</h1>'+(home?'<div class="row tabs">'+['Following','For you'].map(n=>`<button class="${mode===n?'active':''}" onclick="mode='${n}';render()">${n}</button>`).join('')+'</div>':'<button onclick="go(\'Home\')">← Feed</button>')+'</header><div class=mobile>'+time()+'</div>'+
 (home&&year===2019?'<section class=stories>'+[0,1,2,3,4,5].map(i=>'<button onclick="story('+i+')">'+face(i)+(i?names[i].split(' ')[0]:'You')+'</button>').join('')+'</section>':'')+
-(page==='Explore'?'<section><input placeholder="Search Afterhour" id=find><div id=results></div></section>':page==='Friends'?'<section><h2>Friends</h2>'+directory([1,2,3,4])+'</section>':
+(page==='Author'?dashboard():page==='Explore'?'<section><input placeholder="Search Afterhour" id=find><div id=results></div></section>':page==='Friends'?'<section><h2>Friends</h2>'+directory(linksFor(0).Friends)+'</section>':
 page==='Profile'?profileView(list):(list.map(postHTML).join('')||'<section>No posts here in '+year+'. Try another year.</section>'))
 if(page==='Explore'){let field=document.querySelector('#find');field.oninput=()=>results.innerHTML=directory(names.map((_,i)=>i).filter(i=>names[i].toLowerCase().includes(field.value.toLowerCase())))||'No matches';field.oninput()}
-side.innerHTML='<button class="row search" onclick="go(\'Explore\');document.querySelector(\'#find\').focus()">'+ico(6)+' Search Afterhour</button>'+time()+'<section><h2>Find your crowd</h2>'+directory([8,9,10])+'</section><button class=ad aria-label="Next sponsor" onclick="rotate()">'+ads[ad]+'</button><section><h2>Recently visited</h2><div class="bar recent">'+db.recent.map(i=>'<button onclick="profile('+i+')">'+face(i)+names[i].split(' ')[0]+'</button>').join('')+'</div></section>'
+side.innerHTML='<button class="row search" onclick="go(\'Explore\');document.querySelector(\'#find\').focus()">'+ico(6)+' Search Afterhour</button>'+time()+'<section><h2>Find your crowd</h2>'+directory([8,9,10])+'</section><button class=ad aria-label="Next sponsor" onclick="rotate()">'+sponsor()+'</button><section><h2>Recently visited</h2><div class="bar recent">'+db.recent.map(i=>'<button onclick="profile('+i+')">'+face(i)+names[i].split(' ')[0]+'</button>').join('')+'</div></section>'
 }
-function rotate(){ad=1-ad;document.querySelector('.ad').innerHTML=ads[ad]}
+function rotate(){ad++;document.querySelector('.ad').innerHTML=sponsor()}
 render();setInterval(rotate,30000)
 </script></html>
