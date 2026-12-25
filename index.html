@@ -7,6 +7,18 @@ section,article,dialog{background:#1e1e29;border-radius:22px;padding:24px;margin
 .active,.on{color:var(--lime)}.active{border-bottom:3px solid;border-radius:0;padding:9px 0}.tabs{gap:22px;color:var(--muted)}p{font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;gap:9%;margin:20px 0;color:var(--muted)}.actions button:last-child{margin-left:auto}.reply{border-top:1px solid #31313f;padding-top:15px;margin-top:10px;overflow-wrap:anywhere;color:var(--muted)}.reply button{color:white;margin-right:8px}.search,input,textarea,select{background:#292936;width:100%;padding:12px 18px}input::placeholder,textarea::placeholder{color:var(--muted)}.search input{padding:0}.years{display:flex;justify-content:space-between;position:relative;margin-top:18px}.years:before{content:'';position:absolute;top:6px;height:2px;left:6%;right:6%;background:#726c87}.years button{font-size:14px;position:relative}.years button:before{content:'';display:block;margin:0 auto 10px;width:13px;height:13px;background:currentColor;border-radius:50%}.years button.on:before{outline:4px solid #58764a}.suggest{margin-top:21px}.plus{color:var(--lime);font-size:23px}.ad{width:100%;margin-bottom:20px}dialog{color:white;border:1px solid #45445b;width:min(92%,480px);margin:auto}dialog::backdrop{background:#070710cd}dialog input,dialog textarea,dialog select{margin-bottom:16px}select option{background:#292936}.mobile{display:none}.recent{margin-top:16px}.recent .avatar{margin:auto}.recent button{font-size:13px}.story{background:linear-gradient(145deg,#7043bc,#bd446e);padding:38px 20px;text-align:center;border-radius:20px}.story .avatar{width:110px;margin:auto}.story p{font-size:25px;font-weight:bold}
 @media(max-width:1120px){body{grid-template-columns:90px 1fr 340px}nav span:not(.ico),nav .user div{display:none}nav button{justify-content:center}.logo{width:55px;overflow:hidden}.logo svg{min-width:210px}main{padding-inline:4%}}
 @media(max-width:890px){body{display:block;max-width:680px;padding-bottom:80px}aside{padding:0 4%}aside .search,aside .time{display:none}nav{position:fixed;top:auto;bottom:0;background:#191925;width:100%;left:0;height:68px;flex-direction:row;align-items:center;justify-content:space-evenly;padding:0;z-index:3;gap:0}nav button{padding:11px}nav .user,nav .create{margin:0}.logo{display:none}nav .user .avatar{width:33px}nav .create{font-size:0;gap:0}nav .create:before{content:"+";font-size:20px}main{padding-top:12px}.mobile{display:block}section,article{padding:17px}header{margin-bottom:12px}h1{font-size:24px}.tabs{gap:10px;font-size:14px}.stories{padding:13px}.actions{gap:6%}}
+
+.identity{overflow:hidden;overflow-wrap:anywhere}
+.cover{height:clamp(125px,14vw,200px);margin:-24px -24px 0;background:radial-gradient(circle at 76% 105%,#ffb762 0 23%,transparent 23.3%),linear-gradient(140deg,#452095,#b349ae 60%,#ff7765);display:grid;place-items:center;letter-spacing:3px;font-size:12px}
+.cover img,.avatar img,.tiles img{width:100%;height:100%;object-fit:cover}
+.cover img{min-height:0}.avatar img,.tiles img{aspect-ratio:1;display:block;border-radius:inherit}.avatar{border-radius:50%}
+.portrait{margin:-44px 0 10px;align-items:end}.portrait .avatar{width:108px;border:5px solid #1e1e29;background:#1e1e29}
+.edit,.tune{background:#332c4b;padding:9px 15px;color:#d4beff;border-radius:18px}
+.facts,.counts{display:flex;flex-wrap:wrap;gap:12px 20px;font-size:14px;color:#c1bdd3;margin:16px 0}
+.counts:last-child{margin-bottom:0;border-top:1px solid #434253;padding-top:12px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles img{height:auto;border-radius:12px}
+dialog img{max-width:100%}dialog{max-height:88dvh;overflow:auto}dialog label{font-size:14px;color:#d0cbe7}dialog input{margin-top:5px;color:white}
+.pinned{margin:12px 0}.user{overflow-wrap:anywhere;min-width:0}
 </style>
 <nav id=nav></nav><main id=feed></main><aside id=side></aside><dialog id=modal></dialog>
 <script>
@@ -78,12 +90,12 @@ const seed=[
 const db=JSON.parse(localStorage.afterhour1||'null')||{posts:[],likes:{},saved:{},comments:{},following:[1,2,3,4,5,7,6],recent:[2,3,4,1]}
 let year=2019,page='Home',person=0,mode='Following',ad=0,date=''
 function save(){localStorage.afterhour1=JSON.stringify(db)}
-function esc(x){return String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function esc(x){return String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 const ico=i=>'<span class=ico>'+svg(24,24,()=>icon(1,1,i,'currentColor'))+'</span>'
-function face(i){return '<span class=avatar>'+svg(60,60,()=>{if(i<=6)av(30,30,30,i);else{dot(30,30,30,[pink,y,l,mint][i-7]);mid(30,38,['R!','FF','PC','CB'][i-7],22,k)}})+'</span>'}
+function face(i){const src=info(i).portraits[0];if(src)return '<span class=avatar><img src="'+src+'" alt=""></span>';return '<span class=avatar>'+svg(60,60,()=>{if(i<=6)av(30,30,30,i);else{dot(30,30,30,[pink,y,l,mint][i-7]);mid(30,38,['R!','FF','PC','CB'][i-7],22,k)}})+'</span>'}
 function user(i,note=bio[i]){return '<button class=user onclick="profile('+i+')">'+face(i)+'<div>'+names[i]+'<small>'+note+'</small></div></button>'}
 function go(next){modal.close();page=next;render();scrollTo(0,0)}
-function profile(i){person=i;db.recent=[i,...db.recent.filter(a=>a!==i)].slice(0,4);save();go('Profile')}
+function profile(i){panelTab='Posts';person=i;db.recent=[i,...db.recent.filter(a=>a!==i)].slice(0,4);save();go('Profile')}
 function popup(title,body){modal.innerHTML='<div class=bar><h2>'+title+'</h2><button aria-label="Close" onclick="modal.close()">✕</button></div>'+body;modal.showModal()}
 function time(){return '<section class=time><div class=bar><b>Time travel</b><span class=on>'+year+'</span></div><div class=years>'+[2014,2015,2016,2017,2018,2019].map(a=>'<button class="'+(a==year?'on':'')+'" onclick="year='+a+';render()">'+a+'</button>').join('')+'</div></section>'}
 function directory(ids){return ids.map(i=>'<div class="bar suggest">'+user(i)+(i?'<button class=plus aria-label="Toggle follow '+names[i]+'" onclick="follow('+i+')">'+(db.following.includes(i)?'✓':'+')+'</button>':'')+'</div>').join('')}
@@ -106,13 +118,107 @@ ${line?'<div class=reply><button onclick="profile('+who+')">'+names[who].split('
 ${notes.map(n=>'<div class=reply><button onclick="profile(0)">Richie</button>'+esc(n)+'</div>').join('')}</article>`}
 function posts(){return [...db.posts,...seed.map((a,i)=>Object.assign([...a],{6:i+1}))].filter(a=>a[1].startsWith(year)&& (a[0]!==4||page==='Profile'&&person===4&&a[6]>1000)).sort((a,b)=>b[1].localeCompare(a[1]))}
 function story(i){popup(names[i],'<div class=story>'+face(i)+'<p>'+['Jax’s tonight!','Goldie ate the setlist.','Seven means seven.','Has anyone seen my sticks?','Private account','Feed me.'][i]+'</p><button class=primary onclick="profile('+i+')">View profile</button></div>')}
-function render(){
-nav.innerHTML='<button class=logo aria-label=Afterhour onclick="go(\'Home\')">'+svg(215,48,()=>logo(1,24))+'</button>'+['Home','Explore','Friends','Saved'].map((n,i)=>`<button aria-label="${n}" class="${n===page?'selected':''}" onclick="go('${n}')">${ico(i)}<span>${n}</span></button>`).join('')+'<button aria-label="Create post" class=create onclick="compose()">＋ <span>Create post</span></button>'+user(0,'@richie')
+
+// Each year is a separate editable snapshot. Earlier portraits stay in the archive.
+db.profiles ??= {}
+const initialNames=names.slice(), initialBios=bio.slice()
+const fields={name:'Display name',handle:'Username',about:'Bio',city:'Location',job:'Occupation',birthday:'Birthday',relationship:'Relationship',song:'Profile song · title and artist'}
+const key=(i=person,yr=year)=>i+'-'+yr
+let panelTab='Posts'
+function info(i){
+ return {name:initialNames[i],handle:i?initialNames[i].toLowerCase().replaceAll(' ',''):'richie',about:initialBios[i],city:'Los Angeles',job:i?'':'Vocalist',song:!i&&year===2019?'Misbehavin’ · The Riot':'',photos:[],moments:[],portraits:[],...db.profiles[key(i)]}
+}
+function displayNames(){
+ names.forEach((_,i)=>{names[i]=esc(info(i).name);bio[i]=esc(info(i).about)})
+}
+function backup(){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}))
+ a.download='afterhour-'+new Date().toISOString().slice(0,10)+'.json'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+async function resize(file,size){
+ const source=await createImageBitmap(file)
+ const ratio=Math.min(1,size/Math.max(source.width,source.height))
+ const canvas=document.createElement('canvas')
+ canvas.width=Math.max(1,Math.round(source.width*ratio))
+ canvas.height=Math.max(1,Math.round(source.height*ratio))
+ canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height)
+ source.close()
+ return canvas.toDataURL('image/webp',.84)
+}
+function editProfile(){
+ const data=info(person),id=key()
+ popup('Edit profile · '+year,`<p class=small>Local edits for this year only. Export a backup before clearing browser data.</p>
+ <form id=customize>${Object.entries(fields).map(([field,title])=>`<label>${title}<input name="${field}" maxlength="180" ${['name','handle'].includes(field)?'required':''} value="${esc(data[field]||'').replaceAll('"','&quot;')}"></label>`).join('')}
+ <label>Profile picture<input type=file accept="image/*" name=portrait></label>
+ <label>Cover image<input type=file accept="image/*" name=banner></label>
+ <label>Add gallery photos<input type=file multiple accept="image/*" name=gallery></label>
+ <label>Add a story highlight<input name=moment maxlength=200 placeholder="A moment to remember"></label>
+ <label>Pinned post<select name=pin><option value="">None</option>${posts().filter(a=>a[0]===person).map(a=>'<option value="'+a[6]+'" '+(a[6]==data.pin?'selected':'')+'>'+esc(a[2].slice(0,45))+'</option>').join('')}</select></label>
+ <div class=bar><button class=primary>Save profile</button><button type=button onclick="backup()">Export backup</button></div><p role=alert></p></form>`)
+ const form=document.querySelector('#customize')
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const f=new FormData(form),btn=form.querySelector('button')
+  btn.disabled=true
+  try{
+   const next={...data,pin:Number(f.get('pin'))}
+   for(const field in fields)next[field]=f.get(field).trim()
+   if(!next.name||!next.handle)throw Error('Please enter a name and username.')
+   if(f.get('portrait').size)next.portraits=[await resize(f.get('portrait'),360),...data.portraits]
+   if(f.get('banner').size)next.banner=await resize(f.get('banner'),1200)
+   next.photos=[...data.photos]
+   for(const file of f.getAll('gallery'))if(file.size)next.photos.unshift(await resize(file,900))
+   if(f.get('moment').trim())next.moments=[f.get('moment').trim(),...data.moments]
+   if(!modal.open||!form.isConnected)return
+   const profiles={...db.profiles,[id]:next}
+   if(JSON.stringify({...db,profiles}).length>4400000)throw Error('Storage nearly full. Try fewer pictures and export a backup.')
+   localStorage.afterhour1=JSON.stringify({...db,profiles})
+   db.profiles=profiles;modal.close();render()
+  }catch(err){form.querySelector('[role=alert]').textContent=err.message;btn.disabled=false}
+ }
+}
+function linksFor(i){
+ const friends=i<5?[0,1,2,3,4].filter(x=>x!==i):[]
+ const following=j=>j===0?db.following:j<5?[0,7]:j===7?[1,2,3,4]:[]
+ return {Friends:friends,Followers:names.map((_,j)=>j).filter(j=>following(j).includes(i)),Following:following(i)}
+}
+function connections(label){popup(label,directory(linksFor(person)[label])||'Nobody yet.')}
+function album(history){
+ const data=info(person)
+ const items=history?Array.from({length:year-2013},(_,j)=>year-j).flatMap(yr=>(db.profiles[key(person,yr)]?.portraits||[]).map(src=>[src,yr])):data.photos.map(src=>[src,year])
+ return '<section><div class=tiles>'+items.map(([src,yr])=>`<button onclick="popup('${yr}',this.firstChild.outerHTML)"><img src="${src}" alt="Photo from ${yr}"><small>${yr}</small></button>`).join('')+'</div>'+(items.length?'':'Add pictures in Edit profile.')+'</section>'
+}
+function highlight(n){popup('Highlight · '+year,'<div class=story>'+face(person)+'<p>'+esc(info(person).moments[n])+'</p></div>')}
+function profileView(list){
+ const d=info(person),locked=person===4
+ const tabs=['Posts','Photos','Profile pictures']
+ const pinned=list.find(x=>x[6]===d.pin)
+ const content=panelTab==='Posts'?
+ (pinned?'<div class="on pinned">★ Pinned post</div>'+postHTML(pinned):'')+
+ list.filter(x=>x!==pinned).map(postHTML).join('') : album(panelTab==='Profile pictures')
+ return `<section class=identity>
+ <div class=cover>${d.banner?'<img src="'+d.banner+'" alt="Profile cover">':'<b>✦ &nbsp; LOS ANGELES &nbsp; / &nbsp; '+year+'</b>'}</div>
+ <div class="bar portrait">${face(person)}<button class=edit onclick="editProfile()">Edit profile</button></div>
+ <h1>${names[person]}</h1><small class=on>@${esc(d.handle)}</small>
+ <p>${bio[person]}</p>
+ ${locked?'<small>Private account · Only your local drafts appear here.</small>':`
+ <div class=facts>${['city','job','birthday','relationship'].filter(f=>d[f]).map(f=>'<span>'+fields[f]+' · '+esc(d[f])+'</span>').join('')}</div>
+ ${d.song?'<div class=tune>♫ &nbsp; '+esc(d.song)+'</div>':''}
+ <div class=counts>${Object.entries(linksFor(person)).map(([label,ids])=>`<button onclick="connections('${label}')">${ids.length} ${label}</button>`).join('')}</div>
+ <div class=counts>${year===2019&&person<6?'<button class=on onclick="story(person)">◉ Latest story</button>':''}${d.moments.map((a,i)=>'<button class=on onclick="highlight('+i+')">◉ '+esc(a.slice(0,18))+'</button>').join('')}</div>
+ <div class=counts>${tabs.map(a=>`<button class="${panelTab===a?'active':''}" onclick="panelTab='${a}';render()">${a}</button>`).join('')}</div>`}
+ </section>${content||'<section>No posts in '+year+'.</section>'}`
+}
+
+function render(){displayNames();
+nav.innerHTML='<button class=logo aria-label=Afterhour onclick="go(\'Home\')">'+svg(215,48,()=>logo(1,24))+'</button>'+['Home','Explore','Friends','Saved'].map((n,i)=>`<button aria-label="${n}" class="${n===page?'selected':''}" onclick="go('${n}')">${ico(i)}<span>${n}</span></button>`).join('')+'<button aria-label="Create post" class=create onclick="compose()">＋ <span>Create post</span></button>'+user(0,'@'+esc(info(0).handle))
 let home=page==='Home',list=posts().filter(a=>home?mode==='For you'||a[0]===0||db.following.includes(a[0]):page==='Saved'?db.saved[a[6]]:page==='Profile'&&person===a[0])
 feed.innerHTML='<header class=bar><h1>'+(home?'Your feed':page)+'</h1>'+(home?'<div class="row tabs">'+['Following','For you'].map(n=>`<button class="${mode===n?'active':''}" onclick="mode='${n}';render()">${n}</button>`).join('')+'</div>':'<button onclick="go(\'Home\')">← Feed</button>')+'</header><div class=mobile>'+time()+'</div>'+
 (home&&year===2019?'<section class=stories>'+[0,1,2,3,4,5].map(i=>'<button onclick="story('+i+')">'+face(i)+(i?names[i].split(' ')[0]:'You')+'</button>').join('')+'</section>':'')+
 (page==='Explore'?'<section><input placeholder="Search Afterhour" id=find><div id=results></div></section>':page==='Friends'?'<section><h2>Friends</h2>'+directory([1,2,3,4])+'</section>':
-(page==='Profile'?'<section>'+directory([person])+'<p>'+ (person===4?'Private account · Only your local drafts appear here.':bio[person])+'</p></section>':'')+(list.map(postHTML).join('')||'<section>No posts here in '+year+'. Try another year.</section>'))
+page==='Profile'?profileView(list):(list.map(postHTML).join('')||'<section>No posts here in '+year+'. Try another year.</section>'))
 if(page==='Explore'){let field=document.querySelector('#find');field.oninput=()=>results.innerHTML=directory(names.map((_,i)=>i).filter(i=>names[i].toLowerCase().includes(field.value.toLowerCase())))||'No matches';field.oninput()}
 side.innerHTML='<button class="row search" onclick="go(\'Explore\');document.querySelector(\'#find\').focus()">'+ico(6)+' Search Afterhour</button>'+time()+'<section><h2>Find your crowd</h2>'+directory([8,9,10])+'</section><button class=ad aria-label="Next sponsor" onclick="rotate()">'+ads[ad]+'</button><section><h2>Recently visited</h2><div class="bar recent">'+db.recent.map(i=>'<button onclick="profile('+i+')">'+face(i)+names[i].split(' ')[0]+'</button>').join('')+'</div></section>'
 }
